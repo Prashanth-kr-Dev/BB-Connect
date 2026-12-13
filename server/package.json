@@ -8,7 +8,8 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js --production",
     "test": "node --test \"test/**/*.test.js\"",
-    "ping": "node scripts-ping.js"
+    "ping": "node scripts-ping.js",
+    "vercel-build": "node scripts/vercel-build.mjs"
   },
   "engines": {
     "node": ">=18.17"

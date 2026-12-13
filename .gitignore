@@ -3,3 +3,7 @@ dist/
 .env
 .DS_Store
 *.log
+
+# Vercel build output
+server/public/
+server/src/spa-html.js

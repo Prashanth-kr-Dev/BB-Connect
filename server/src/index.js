@@ -132,14 +132,21 @@ api.use((err, req, res, next) => {
 
 app.use('/api', api);
 
-// Serve the built web app in production
+// Serve the built web app in production.
+// Locally: client/dist. On Vercel: scripts and styles come from public/ (CDN) and the page
+// itself from src/spa-html.js (written by scripts/vercel-build.mjs), so it stays behind the login.
 const dist = resolve(ROOT_DIR, 'client', 'dist');
+const spaHtml = existsSync(dist) ? null : (await import('./spa-html.js').catch(() => null))?.default;
 if (existsSync(dist)) {
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.get('*', (req, res) => res.sendFile(resolve(dist, 'index.html')));
+} else if (spaHtml) {
+  app.get('*', (req, res) => res.type('html').set('Cache-Control', 'no-store').send(spaHtml));
 }
 
-app.listen(config.port, () => {
+export default app;
+
+if (!process.env.VERCEL) app.listen(config.port, () => {
   console.log(`\n  BB Connect API  →  http://localhost:${config.port}/api`);
   const label = (m) => (m === 'live' ? `NetSuite ${config.ns.accountId}` : 'demo data');
   console.log(`  Sales Orders    →  ${label(config.soMode)}${config.soMode === 'live' ? ` (${config.ns.salesOrders.scriptId})` : ''}`);
