@@ -1,0 +1,34 @@
+# Render Blueprint for BB Connect: one web service (API + built web app).
+# Render → New → Blueprint → pick this repository. You'll be asked for each secret below.
+services:
+  - type: web
+    name: bb-connect
+    runtime: node
+    plan: starter            # always on (~$7/month). "free" also works but sleeps after 15 min idle.
+    region: frankfurt
+    buildCommand: npm run setup && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Web app login (required for a public link)
+      - key: APP_USERNAME
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      # NetSuite (same values as your local .env)
+      - key: NS_ACCOUNT_ID
+        sync: false
+      - key: NS_CONSUMER_KEY
+        sync: false
+      - key: NS_CONSUMER_SECRET
+        sync: false
+      - key: NS_TOKEN_ID
+        sync: false
+      - key: NS_TOKEN_SECRET
+        sync: false
+      - key: NS_SO_RESTLET_URL
+        sync: false
+      - key: NS_IF_RESTLET_URL
+        sync: false

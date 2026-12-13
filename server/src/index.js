@@ -14,6 +14,9 @@ const anyLive = config.soMode === 'live' || config.mode === 'live';
 const app = express();
 app.disable('x-powered-by');
 
+// Liveness check for the hosting platform: no data, no login.
+app.get('/healthz', (req, res) => res.type('text').send('ok'));
+
 // Optional login (HTTP Basic). On when APP_USERNAME and APP_PASSWORD are set — required before sharing a public link.
 const login = { user: process.env.APP_USERNAME || '', pass: process.env.APP_PASSWORD || '' };
 const sha = (v) => createHash('sha256').update(String(v)).digest();

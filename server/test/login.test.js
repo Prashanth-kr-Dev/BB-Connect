@@ -35,3 +35,9 @@ test('login: right credentials → data', async () => {
   assert.equal(r.status, 200);
   assert.equal((await r.json()).success, true);
 });
+
+test('login: /healthz answers without login and shows no data', async () => {
+  const r = await fetch(base + '/healthz');
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), 'ok');
+});
