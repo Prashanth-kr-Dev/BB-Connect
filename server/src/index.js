@@ -133,14 +133,20 @@ api.use((err, req, res, next) => {
 app.use('/api', api);
 
 // Serve the built web app in production.
-// Locally: client/dist. On Vercel: scripts and styles come from public/ (CDN) and the page
-// itself from src/spa-html.js (written by scripts/vercel-build.mjs), so it stays behind the login.
+// Locally: client/dist. On Vercel: from src/spa-html.js and src/spa-assets.js
+// (written by scripts/vercel-build.mjs), so everything stays behind the login.
 const dist = resolve(ROOT_DIR, 'client', 'dist');
 const spaHtml = existsSync(dist) ? null : (await import('./spa-html.js').catch(() => null))?.default;
 if (existsSync(dist)) {
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.get('*', (req, res) => res.sendFile(resolve(dist, 'index.html')));
 } else if (spaHtml) {
+  const assets = (await import('./spa-assets.js').catch(() => null))?.default || {};
+  app.get('/assets/:name', (req, res, next) => {
+    const a = Object.hasOwn(assets, req.params.name) && assets[req.params.name];
+    if (!a) return next();
+    res.type(a.type).set('Cache-Control', 'public, max-age=31536000, immutable').send(Buffer.from(a.base64, 'base64'));
+  });
   app.get('*', (req, res) => res.type('html').set('Cache-Control', 'no-store').send(spaHtml));
 }
 

@@ -7,3 +7,4 @@ dist/
 # Vercel build output
 server/public/
 server/src/spa-html.js
+server/src/spa-assets.js
