@@ -1,10 +1,10 @@
-# Render Blueprint for BB Connect: one web service (API + built web app).
-# Render → New → Blueprint → pick this repository. You'll be asked for each secret below.
+﻿# Render Blueprint for BB Connect: one web service (API + built web app).
+# Render â†’ New â†’ Blueprint â†’ pick this repository. You'll be asked for each secret below.
 services:
   - type: web
     name: bb-connect
     runtime: node
-    plan: starter            # always on (~$7/month). "free" also works but sleeps after 15 min idle.
+    plan: free               # sleeps after 15 min idle; "starter" (~$7/month) is always on.
     region: frankfurt
     buildCommand: npm run setup && npm run build
     startCommand: npm start
