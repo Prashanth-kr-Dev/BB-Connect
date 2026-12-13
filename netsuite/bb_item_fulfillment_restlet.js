@@ -203,24 +203,39 @@ define(['N/search', 'N/format', 'N/runtime', 'N/log'], (search, format, runtime,
      * Read with searches only: loading the record needs "Fulfill Sales Orders" (Edit),
      * while searches need only the Item Fulfillment / Delivery Note (View) permission.
      */
-    /** debug=1: the raw line rows with extra columns, to see why a line comes back twice. */
+    /**
+     * debug=1: every non-main line row with extra columns (no other filters), to see why
+     * a line comes back twice or not at all. Read-only; the web app never sends it.
+     */
     function debugLines(id) {
-        const base = [['internalid', 'anyof', id], 'AND', ['mainline', 'is', 'F'], 'AND',
-            ['cogs', 'is', 'F'], 'AND', ['shipping', 'is', 'F'], 'AND', ['taxline', 'is', 'F']];
+        const filters = [['internalid', 'anyof', id], 'AND', ['mainline', 'is', 'F']];
         const cols = ['line', 'item', 'quantity', 'location', 'account', 'accounttype', 'subsidiary', 'posting',
-            'transactionlinetype', 'linesequencenumber', 'lineuniquekey', 'amount', 'debitamount', 'creditamount', 'quantityshiprecv'];
-        const out = {};
+            'cogs', 'shipping', 'taxline', 'transactionlinetype', 'linesequencenumber', 'lineuniquekey',
+            'amount', 'quantityshiprecv', 'itemtype'];
+        const read = (r, c) => {
+            const v = safe(() => r.getValue(c));
+            const t = safe(() => r.getText(c));
+            return t && t !== v ? `${v} (${t})` : v;
+        };
+        // Keep only the columns this account accepts, then read all rows in one search.
+        const ok = [];
+        const rejected = {};
         cols.forEach((c) => {
             try {
-                out[c] = [];
-                search.create({ type: search.Type.ITEM_FULFILLMENT, filters: base,
-                    columns: ['internalid', c] })
-                    .run().each((r) => { out[c].push([r.getValue(c), safe(() => r.getText(c))]); return true; });
+                search.create({ type: search.Type.ITEM_FULFILLMENT, filters, columns: [c] }).run().getRange({ start: 0, end: 1 });
+                ok.push(c);
             } catch (e) {
-                out[c] = 'n/a: ' + e.message;
+                rejected[c] = e.message;
             }
         });
-        return out;
+        const rows = [];
+        search.create({ type: search.Type.ITEM_FULFILLMENT, filters, columns: ok }).run().each((r) => {
+            const row = {};
+            ok.forEach((c) => { row[c] = read(r, c); });
+            rows.push(row);
+            return true;
+        });
+        return { rows, rejected };
     }
 
     function getFulfillment(params) {

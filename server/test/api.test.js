@@ -18,7 +18,7 @@ const get = async (path) => {
 
 before(async () => {
   server = spawn(process.execPath, [resolve(here, '../src/index.js')], {
-    env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test' },
+    env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test', APP_USERNAME: '', APP_PASSWORD: '' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   for (let i = 0; i < 50; i++) {

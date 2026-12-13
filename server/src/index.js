@@ -1,4 +1,5 @@
 import express from 'express';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { config, ROOT_DIR } from './config.js';
@@ -12,6 +13,23 @@ const callIF = config.mode === 'live' ? callFulfillmentRestlet : callMock;
 const anyLive = config.soMode === 'live' || config.mode === 'live';
 const app = express();
 app.disable('x-powered-by');
+
+// Optional login (HTTP Basic). On when APP_USERNAME and APP_PASSWORD are set — required before sharing a public link.
+const login = { user: process.env.APP_USERNAME || '', pass: process.env.APP_PASSWORD || '' };
+const sha = (v) => createHash('sha256').update(String(v)).digest();
+const same = (a, b) => timingSafeEqual(sha(a), sha(b));
+if (login.user && login.pass) {
+  app.use((req, res, next) => {
+    const [scheme, token] = String(req.headers.authorization || '').split(' ');
+    if (scheme === 'Basic' && token) {
+      const text = Buffer.from(token, 'base64').toString('utf8');
+      const i = text.indexOf(':');
+      if (i > 0 && same(text.slice(0, i), login.user) & same(text.slice(i + 1), login.pass)) return next();
+    }
+    res.set('WWW-Authenticate', 'Basic realm="BB Connect", charset="UTF-8"');
+    res.status(401).send('Sign in to BB Connect.');
+  });
+}
 
 const api = express.Router();
 

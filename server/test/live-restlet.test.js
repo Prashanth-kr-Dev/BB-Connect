@@ -118,6 +118,8 @@ before(async () => {
       ...CREDS,
       PORT: String(APP_PORT),
       NODE_ENV: 'test',
+      APP_USERNAME: '',
+      APP_PASSWORD: '',
       SALES_ORDERS_MODE: '',
       FULFILLMENTS_MODE: '',
       DATA_MODE: '',
