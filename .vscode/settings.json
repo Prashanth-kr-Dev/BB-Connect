@@ -1,0 +1,1 @@
+{ "files.exclude": { "**/node_modules": true }, "editor.formatOnSave": false, "rest-client.environmentVariables": { "$shared": { "api": "http://localhost:4000/api" } } }

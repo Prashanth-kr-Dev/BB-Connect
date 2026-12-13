@@ -1,0 +1,33 @@
+### Open in VS Code with the "REST Client" extension and click "Send Request" above each call.
+### Start the server first (F5 → "BB Connect (API + Web)").
+
+GET {{api}}/health
+
+###
+GET {{api}}/ping
+
+###
+GET {{api}}/summary
+
+###
+GET {{api}}/sales-orders?status=D,E&pageSize=5
+
+###
+GET {{api}}/sales-orders?q=falcon
+
+###
+# Replace the id with one from the list above
+GET {{api}}/sales-orders/4171
+
+###
+GET {{api}}/item-fulfillments?status=C&pageSize=5
+
+###
+GET {{api}}/item-fulfillments/9086
+
+###
+# Employees (dummy data)
+GET {{api}}/employees?department=Sales
+
+###
+GET {{api}}/employees/304
