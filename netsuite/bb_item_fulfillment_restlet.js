@@ -203,8 +203,29 @@ define(['N/search', 'N/format', 'N/runtime', 'N/log'], (search, format, runtime,
      * Read with searches only: loading the record needs "Fulfill Sales Orders" (Edit),
      * while searches need only the Item Fulfillment / Delivery Note (View) permission.
      */
+    /** debug=1: the raw line rows with extra columns, to see why a line comes back twice. */
+    function debugLines(id) {
+        const base = [['internalid', 'anyof', id], 'AND', ['mainline', 'is', 'F'], 'AND',
+            ['cogs', 'is', 'F'], 'AND', ['shipping', 'is', 'F'], 'AND', ['taxline', 'is', 'F']];
+        const cols = ['line', 'item', 'quantity', 'location', 'account', 'accounttype', 'subsidiary', 'posting',
+            'transactionlinetype', 'linesequencenumber', 'lineuniquekey', 'amount', 'debitamount', 'creditamount', 'quantityshiprecv'];
+        const out = {};
+        cols.forEach((c) => {
+            try {
+                out[c] = [];
+                search.create({ type: search.Type.ITEM_FULFILLMENT, filters: base,
+                    columns: ['internalid', c] })
+                    .run().each((r) => { out[c].push([r.getValue(c), safe(() => r.getText(c))]); return true; });
+            } catch (e) {
+                out[c] = 'n/a: ' + e.message;
+            }
+        });
+        return out;
+    }
+
     function getFulfillment(params) {
         const id = requireId(params);
+        if (params.debug) return { id: String(id), debug: debugLines(id) };
 
         // ---- header
         const head = runAll(search.Type.ITEM_FULFILLMENT,
